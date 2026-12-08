@@ -1,0 +1,34 @@
+{
+  "brier_skill_vs_climatologia": {
+    "Random Forest": 0.09883998932338844,
+    "HistGradientBoosting": 0.09942305491023451,
+    "Markov mensal": 0.08016586211301413,
+    "Climatologia mensal": 0.0
+  },
+  "tendencias_anuais": {
+    "precip_total": {
+      "inclinacao_por_decada": 10.281747451218394,
+      "p_valor": 0.1653581323084441,
+      "r": 0.1377206700757624,
+      "anos_usados": 103,
+      "media": 1293.2855339805826,
+      "dp": 236.0824774154241
+    },
+    "dias_chuva": {
+      "inclinacao_por_decada": 1.5375453416035556,
+      "p_valor": 0.06764237377723448,
+      "r": 0.18077696767124446,
+      "anos_usados": 103,
+      "media": 113.2621359223301,
+      "dp": 26.89557189483003
+    },
+    "temp_media": {
+      "inclinacao_por_decada": 0.1573557104951248,
+      "p_valor": 1.8246599861915872e-07,
+      "r": 0.48079103463543826,
+      "anos_usados": 106,
+      "media": 21.657801649045336,
+      "dp": 1.0204183204663282
+    }
+  }
+}

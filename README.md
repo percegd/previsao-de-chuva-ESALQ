@@ -1,68 +1,69 @@
-# Previsão de Chuva Diária na ESALQ/USP (1917–2024)
+# Previsão de Chuva para o Dia Seguinte com um Século de Dados: Aprendizado de Máquina e Suspensão Preventiva da Irrigação
 
-Trabalho final da disciplina **LEB5052 – Inteligência Artificial em Biossistemas: Princípios e Aplicações**  
+Trabalho final da disciplina **LEB5052 – Inteligência Artificial em Biossistemas: Princípios e Aplicações**
 Departamento de Engenharia de Biossistemas, Escola Superior de Agricultura "Luiz de Queiroz" (ESALQ/USP) – Piracicaba, SP
 
-**Autor:** Arthur Cruvinel Marques  
+**Autores:** Arthur Cruvinel Marques; Renato Augusto Pamplona Pereira
 **Docente:** Prof. Dr. Roberto Fray da Silva
+
+> **Versão atual: V2** (branch `revisao-v2`). A V2 atende à revisão do docente: revisão de literatura, método separado de resultados, baselines clássicos probabilísticos (climatologia mensal e cadeia de Markov mensal), calibração das probabilidades, sensibilidade a hiperparâmetros, modelos por estação e sensibilidade do alvo (≥1, ≥5 e ≥10 mm). Os arquivos da V1 (`Artigo_Final_*`, `trabalho_final_leb5052.py`, notebook do Colab e `figures_final/`) foram mantidos apenas como histórico e **não** correspondem aos números do artigo V2.
 
 ---
 
-## Sobre o projeto
+## Sobre o projeto (V2)
 
-Modelagem preditiva supervisionada (classificação binária) para prever a ocorrência de chuva no dia seguinte (`≥ 0,1 mm`) a partir da série histórica diária do Posto Meteorológico do Departamento de Engenharia de Biossistemas da ESALQ/USP (01/01/1917 a 30/04/2024; 39.174 registros brutos e 39.166 dias válidos após descarte das bordas temporais).
+Modelagem preditiva supervisionada (classificação binária) para prever a ocorrência de chuva no dia seguinte (`≥ 0,1 mm` em t+1) a partir da série histórica diária de precipitação e temperatura do Posto Meteorológico do Departamento de Engenharia de Biossistemas da ESALQ/USP (01/01/1917 a 30/04/2024; calendário de 365 dias/ano, sem 29/02; grade completa ano × dia do ano com 39.175 registros).
 
-O pipeline adota imputação estritamente causal (*forward-fill*), partição cronológica sem embaralhamento (sub-treino 1917–2014, validação temporal 2015–2019 para calibração do limiar operacional e teste independente 2020–2024), comparação de cinco modelos (Majoritário, Persistência, Regressão Logística, Random Forest e HistGradientBoosting) e interpretação via importância por permutação no modelo selecionado (`HistGradientBoosting`).
+Decisões centrais da V2:
+
+- **Sem imputação.** Faltam 352 observações de precipitação e 750 de temperatura, concentradas em blocos longos no início dos anos 1970 (até 184 e 462 dias consecutivos). Linhas cuja janela de variáveis ou cujo alvo contém ausência são excluídas (868 linhas; restam 38.307 dias completos). A V1 preenchia essas lacunas por *forward-fill*, inclusive no alvo, o que inflava artificialmente a persistência.
+- **Partição estritamente cronológica:** sub-treino 1917–2014, validação 2015–2019 (escolha do limiar de decisão e exame de hiperparâmetros) e teste independente 2020–2024, com retreino até 2019 para o teste.
+- **Sete modelos comparados:** majoritário, climatologia mensal, persistência determinística, cadeia de Markov mensal de primeira ordem, regressão logística, Random Forest e HistGradientBoosting. O limiar de decisão de cada modelo probabilístico é escolhido na validação pela mesma regra (argmax do F1).
+- **Resultado principal (teste 2020–2024):** Random Forest e HistGradientBoosting empatam em ROC-AUC (0,781; diferença pareada com IC95 de −0,004 a +0,005), cerca de 0,01 acima da cadeia de Markov (0,771) e acima da climatologia (0,718) e da persistência (0,689). Com limiar 0,26, o Random Forest detecta 82,7% dos dias chuvosos, com precisão de 47,7% e F1 de 0,605 — 53 suspensões de irrigação a cada 100 dias, 28 delas indevidas. O artigo apresenta cenários de limiar por custo–perda em vez de um limiar único "ótimo".
+
+O checklist que liga cada anotação da revisão à ação correspondente na V2 está em `REVISAO_V2.md`.
 
 ---
 
 ## Estrutura dos arquivos
 
 ```
+├── Artigo_V2_LEB5052_ESALQ.docx          # Artigo V2 (Word editável)
+├── Artigo_V2_LEB5052_ESALQ.pdf           # Artigo V2 (PDF, 18 páginas)
+├── REVISAO_V2.md                         # Checklist da revisão: anotação → ação na V2
+├── analise_v2.py                         # Análise V2 completa (sem imputação, baselines, calibração)
+├── analise_alvos.py                      # Sensibilidade do alvo (≥1, ≥5 e ≥10 mm)
+├── figuras_v2.py                         # Figuras do artigo V2
+├── artigo_v2/                            # Geração do artigo V2 (texto e montagem do .docx)
+├── resultados_v2/                        # Tabelas, figuras e resumos gerados pela análise V2
+├── requirements-v2.txt                   # Versões fixadas das bibliotecas (reprodutibilidade)
 ├── Dados_chuva_esalq.csv                 # Base climatológica diária original (1917–2024)
-├── trabalho_final_leb5052.py             # Script principal (EDA, preparo, treino, validação e gráficos)
-├── Trabalho_Final_LEB5052_Colab.ipynb    # Notebook interativo para execução no Google Colab
-├── figures_final/                        # Gráficos gerados em 300 dpi (padrão PT-BR)
-│   ├── fig0_fluxograma_metodologico.png
-│   ├── fig1_curvas_roc_finais.png
-│   ├── fig2_matrizes_confusao.png
-│   └── fig3_permutation_importance.png
-├── Artigo_Final_LEB5052_ESALQ.docx       # Artigo final formatado em ABNT (Word)
-├── Artigo_Final_LEB5052_ESALQ.pdf        # Artigo final formatado em ABNT (PDF)
-├── Apresentacao_Final_LEB5052_ESALQ.pdf  # Apresentação final em slides (10 slides, PDF)
-└── README.md
+│
+│   # Histórico da V1 — não corresponde aos números da V2:
+├── Artigo_Final_LEB5052_ESALQ.docx/.pdf  # Artigo V1
+├── Apresentacao_Final_LEB5052_ESALQ.pdf  # Apresentação da V1
+├── trabalho_final_leb5052.py             # Script da V1 (com forward-fill)
+├── Trabalho_Final_LEB5052_Colab.ipynb    # Notebook da V1
+└── figures_final/                        # Figuras da V1
 ```
 
 ---
 
-## Dicionário de variáveis
+## Como reproduzir a V2
 
-| Variável | Papel | Tipo / Unidade | Descrição |
-| :--- | :---: | :---: | :--- |
-| `precip_imputed` | X1 | Contínua (mm) | Chuva do dia atual após imputação causal (*forward-fill*) |
-| `temp_imputed` | X2 | Contínua (°C) | Temperatura média diária do ar no dia atual |
-| `precip_lag_1, 2, 3, 7` | X3–X6 | Contínua (mm) | Chuva registrada 1, 2, 3 e 7 dias antes |
-| `temp_lag_1, 2` | X7–X8 | Contínua (°C) | Temperatura média registrada 1 e 2 dias antes |
-| `precip_acum_7d` | X9 | Contínua (mm) | Chuva acumulada nos últimos 7 dias (soma móvel) |
-| `temp_media_3d` | X10 | Contínua (°C) | Média móvel de temperatura dos últimos 3 dias |
-| `dia_do_ano` | X11 | Inteiro (1 a 365) | Dia sequencial no ano (ciclo sazonal) |
-| `mes` | X12 | Inteiro (1 a 12) | Mês aproximado do ano (estações seca e chuvosa) |
-| **`chuva_amanha`** | **Alvo (y)** | **Binário (0 ou 1)** | **1 se chuva no dia seguinte ≥ 0,1 mm; 0 caso contrário** |
+Instale as versões fixadas e execute a análise:
+
+```bash
+pip install -r requirements-v2.txt
+python analise_v2.py
+python analise_alvos.py
+python figuras_v2.py
+```
+
+As tabelas e figuras são gravadas em `resultados_v2/`. Os números do artigo V2 foram gerados com essas versões; com versões diferentes do scikit-learn, os resultados podem variar na terceira casa decimal.
 
 ---
 
-## Como executar
+## Variáveis
 
-### Localmente
-Instale os pacotes necessários:
-```bash
-pip install numpy pandas scikit-learn matplotlib
-```
-
-Execute o script:
-```bash
-python trabalho_final_leb5052.py
-```
-
-### No Google Colab
-Abra o arquivo `Trabalho_Final_LEB5052_Colab.ipynb` no Google Colab e execute as células em sequência.
+Doze variáveis preditoras observadas até o dia t (chuva e temperatura em t, defasagens de chuva em t−1, t−2, t−3 e t−7, defasagens de temperatura em t−1 e t−2, chuva acumulada em 7 dias, temperatura média de 3 dias, dia do ano e mês real derivado do calendário de 365 dias) e o alvo binário: chuva em t+1 ≥ 0,1 mm. A Tabela 1 do artigo traz a descrição e a justificativa de cada variável.

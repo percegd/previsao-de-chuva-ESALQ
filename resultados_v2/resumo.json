@@ -1,0 +1,82 @@
+{
+  "info_dados": {
+    "registros_grade": 39175,
+    "precip_ausentes": 352,
+    "temp_ausentes": 750,
+    "picos_temp_removidos": 4,
+    "linhas_modelo_completas": 38307,
+    "excluidas_ausencia": 868
+  },
+  "limiares_validacao": {
+    "Regressao Logistica": [
+      0.2900000000000001,
+      0.5898221949724096
+    ],
+    "Random Forest": [
+      0.26000000000000006,
+      0.6343331206126356
+    ],
+    "HistGradientBoosting": [
+      0.26000000000000006,
+      0.6421188630490956
+    ],
+    "Climatologia mensal": [
+      0.25000000000000006,
+      0.5748663101604278
+    ],
+    "Markov (persist. probabilistica)": [
+      0.26000000000000006,
+      0.6239782016348774
+    ]
+  },
+  "bootstrap_auc": {
+    "Persistencia": {
+      "ic95": [
+        0.6629487202494377,
+        0.712017944562315
+      ],
+      "media": 0.688253567350949
+    },
+    "Markov (persist. probabilistica)": {
+      "ic95": [
+        0.7454497533691502,
+        0.7941106170089045
+      ],
+      "media": 0.7704797326492356
+    },
+    "Random Forest": {
+      "ic95": [
+        0.757009472564804,
+        0.8050492125040958
+      ],
+      "media": 0.780922972963056
+    },
+    "HistGradientBoosting": {
+      "ic95": [
+        0.7565852537552582,
+        0.8040416757697181
+      ],
+      "media": 0.78042320813897
+    },
+    "dif_RF_menos_HGB": {
+      "media": 0.0004997648240860301,
+      "ic95": [
+        -0.0043823960791557785,
+        0.005439823295814118
+      ],
+      "p_dif_maior_0": 0.5795
+    }
+  },
+  "decisao_operacional": {
+    "modelo": "Random Forest",
+    "limiar": 0.26000000000000006,
+    "por_100_dias": {
+      "tp": 25.4,
+      "fp": 27.9,
+      "fn": 5.3,
+      "tn": 41.4
+    },
+    "suspensoes_por_100_dias": 53.3,
+    "precisao_suspensao": 0.4768133174791914
+  }
+}
