@@ -3,8 +3,7 @@
 Trabalho final da disciplina **LEB5052 – Inteligência Artificial em Biossistemas: Princípios e Aplicações**
 Departamento de Engenharia de Biossistemas, Escola Superior de Agricultura "Luiz de Queiroz" (ESALQ/USP) – Piracicaba, SP
 
-**Autores:** Arthur Cruvinel Marques; Renato Augusto Pamplona Pereira
-**Docente:** Prof. Dr. Roberto Fray da Silva
+**Autores:** Arthur Cruvinel Marques; Renato Augusto Pamplona Pereira; Roberto Fray da Silva
 
 > **Versão atual: V2** (branch `revisao-v2`). A V2 atende à revisão do docente: revisão de literatura, método separado de resultados, baselines clássicos probabilísticos (climatologia mensal e cadeia de Markov mensal), calibração das probabilidades, sensibilidade a hiperparâmetros, modelos por estação e sensibilidade do alvo (≥1, ≥5 e ≥10 mm). Os arquivos da V1 (`Artigo_Final_*`, `trabalho_final_leb5052.py`, notebook do Colab e `figures_final/`) foram mantidos apenas como histórico e **não** correspondem aos números do artigo V2.
 
@@ -28,14 +27,15 @@ O checklist que liga cada anotação da revisão à ação correspondente na V2 
 ## Estrutura dos arquivos
 
 ```
-├── Artigo_V2_LEB5052_ESALQ.docx          # Artigo V2 (Word editável)
-├── Artigo_V2_LEB5052_ESALQ.pdf           # Artigo V2 (PDF, 18 páginas)
+├── Artigo_V2_LEB5052_ESALQ.docx/.pdf     # Artigo V2 (18 páginas) — gerado por artigo_v2/gerar_artigo_v2.py;
+│                                         # binários não versionados nesta branch
 ├── REVISAO_V2.md                         # Checklist da revisão: anotação → ação na V2
 ├── analise_v2.py                         # Análise V2 completa (sem imputação, baselines, calibração)
 ├── analise_alvos.py                      # Sensibilidade do alvo (≥1, ≥5 e ≥10 mm)
 ├── figuras_v2.py                         # Figuras do artigo V2
 ├── artigo_v2/                            # Geração do artigo V2 (texto e montagem do .docx)
-├── resultados_v2/                        # Tabelas, figuras e resumos gerados pela análise V2
+├── resultados_v2/                        # Tabelas e resumos (CSV/JSON) da análise V2; figuras PNG geradas
+│                                         # por figuras_v2.py, não versionadas nesta branch
 ├── requirements-v2.txt                   # Versões fixadas das bibliotecas (reprodutibilidade)
 ├── Dados_chuva_esalq.csv                 # Base climatológica diária original (1917–2024)
 │
